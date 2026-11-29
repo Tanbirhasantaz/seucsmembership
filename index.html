@@ -535,6 +535,51 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL: SHARE CERTIFICATE / CARD DRIVE LINK ==================== -->
+  <div id="driveLinkModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 fade-in">
+      <div class="px-6 py-4 bg-ieee-navy text-white flex items-center justify-between rounded-t-2xl">
+        <div>
+          <h3 class="text-base font-bold">Share Certificate / Card Drive Link</h3>
+          <p class="text-xs text-sky-200">Upload your missing IEEE Membership Card or Certificate Google Drive link.</p>
+        </div>
+        <button onclick="closeDriveLinkModal()" class="text-white/80 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <form id="driveLinkForm" onsubmit="handleDriveLinksSubmit(event)" class="p-6 space-y-4">
+        <div class="p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs text-ieee-navy">
+          <strong>Tip:</strong> Upload your PDF/Image to Google Drive, set sharing to <strong>Anyone with the link → Viewer</strong>, and paste the <code>https://drive.google.com/...</code> link below.
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">IEEE Membership Card (Google Drive Link)</label>
+          <input type="url" id="drvCardUrl" maxlength="300" placeholder="https://drive.google.com/file/d/..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-ieee-blue outline-none" />
+          <p id="drvCardHint" class="text-[11px] text-emerald-700 font-medium mt-1 hidden"></p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">IEEE Certificate (Google Drive Link)</label>
+          <input type="url" id="drvIeeeCertUrl" maxlength="300" placeholder="https://drive.google.com/file/d/..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-ieee-blue outline-none" />
+          <p id="drvIeeeCertHint" class="text-[11px] text-emerald-700 font-medium mt-1 hidden"></p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">IEEE CS Certificate (Google Drive Link)</label>
+          <input type="url" id="drvCsCertUrl" maxlength="300" placeholder="https://drive.google.com/file/d/..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-ieee-blue outline-none" />
+          <p id="drvCsCertHint" class="text-[11px] text-emerald-700 font-medium mt-1 hidden"></p>
+        </div>
+
+        <div id="driveModalFeedback" class="hidden text-xs p-3 rounded-lg"></div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeDriveLinkModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-sm font-semibold text-slate-600 hover:bg-slate-50">Cancel</button>
+          <button type="submit" id="drvSubmitBtn" class="px-5 py-2 rounded-lg bg-ieee-blue hover:bg-ieee-navy text-white text-sm font-semibold transition flex items-center gap-2">
+            <span>Save Drive Link</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- ==================== TOAST NOTIFICATION ==================== -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm px-4 py-3 rounded-xl shadow-xl text-sm font-semibold text-white fade-in"></div>
 
@@ -604,40 +649,40 @@
       return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">Pending</span>`;
     }
 
-    function renderDocItem(label, value) {
+    function renderDocItem(label, value, fieldKey) {
       const val = String(value || '').trim();
       if (isHttpUrl(val)) {
         return `
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+          <div class="p-3.5 rounded-xl bg-emerald-50/50 border border-emerald-200 flex flex-col justify-between gap-3">
             <div>
-              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">${escapeHtml(label)}</div>
-              <div class="text-xs font-semibold text-emerald-700 mt-0.5">Available Online</div>
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">${escapeHtml(label)}</div>
+              <div class="text-xs font-semibold text-emerald-700 mt-1 flex items-center gap-1">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd"/></svg>
+                Uploaded on Drive
+              </div>
             </div>
-            <a href="${escapeHtml(val)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-ieee-blue hover:bg-ieee-navy text-white text-xs font-semibold transition inline-flex items-center gap-1">
-              <span>Open</span>
+            <a href="${escapeHtml(val)}" target="_blank" rel="noopener noreferrer" class="w-full py-2 px-3 rounded-lg bg-ieee-blue hover:bg-ieee-navy text-white text-xs font-semibold transition inline-flex items-center justify-center gap-1.5">
+              <span>Open Drive Link</span>
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg>
             </a>
           </div>
         `;
       }
-      if (val) {
-        return `
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
-            <div>
-              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">${escapeHtml(label)}</div>
-              <div class="text-xs font-medium text-slate-600 mt-0.5">Recorded in Sheet</div>
-            </div>
-            <span class="px-2.5 py-1 rounded-lg bg-sky-100 text-ieee-navy text-xs font-bold">${escapeHtml(val)}</span>
-          </div>
-        `;
-      }
       return `
-        <div class="p-3 rounded-xl bg-slate-50/60 border border-dashed border-slate-200 flex items-center justify-between gap-2">
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-dashed border-slate-300 flex flex-col justify-between gap-3">
           <div>
-            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">${escapeHtml(label)}</div>
-            <div class="text-xs text-slate-400 mt-0.5">Not Uploaded Yet</div>
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">${escapeHtml(label)}</div>
+            <div class="mt-1 flex items-center gap-1.5 flex-wrap">
+              ${val
+                ? `<span class="px-2 py-0.5 rounded bg-sky-100 text-ieee-navy text-[11px] font-bold">${escapeHtml(val)}</span><span class="text-[11px] text-amber-700 font-medium">No Drive Link</span>`
+                : `<span class="text-xs text-amber-700 font-semibold">Not Uploaded Yet</span>`
+              }
+            </div>
           </div>
-          <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-400 text-xs font-semibold">Pending</span>
+          <button type="button" onclick="openDriveLinkModal('${escapeHtml(fieldKey)}')" class="w-full py-2 px-3 rounded-lg bg-white border border-ieee-blue text-ieee-blue hover:bg-ieee-blue hover:text-white text-xs font-semibold transition inline-flex items-center justify-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+            <span>Share Drive Link</span>
+          </button>
         </div>
       `;
     }
@@ -783,14 +828,22 @@
           </div>
 
           <div class="p-6 space-y-6">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 text-sm">
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Name</div>
+                <div class="font-bold text-slate-800 mt-0.5">${escapeHtml(m.name || '—')}</div>
+              </div>
               <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
                 <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">SEU Student ID</div>
                 <div class="font-bold text-slate-800 mt-0.5 font-mono">${escapeHtml(m.seuStudentId || '—')}</div>
               </div>
               <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
-                <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Department &amp; Batch</div>
-                <div class="font-bold text-slate-800 mt-0.5">${escapeHtml(m.department || '—')} ${m.batch ? '· Batch ' + escapeHtml(m.batch) : ''}</div>
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Department</div>
+                <div class="font-bold text-slate-800 mt-0.5">${escapeHtml(m.department || '—')}</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Batch</div>
+                <div class="font-bold text-slate-800 mt-0.5">${escapeHtml(m.batch || '—')}</div>
               </div>
               <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
                 <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Contact Number</div>
@@ -799,6 +852,22 @@
               <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
                 <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Email Address</div>
                 <div class="font-bold text-slate-800 mt-0.5 break-all">${escapeHtml(m.emailAddress || '—')}</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">IEEE Member ID</div>
+                <div class="font-bold text-ieee-navy mt-0.5 font-mono">${escapeHtml(m.ieeeMemberId || '—')}</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">IEEE CS</div>
+                <div class="font-bold mt-0.5 ${isCsActive ? 'text-emerald-700' : 'text-amber-700'}">${escapeHtml(m.ieeeCs || 'Not Listed')}</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">New / Renew</div>
+                <div class="font-bold text-slate-800 mt-0.5">${escapeHtml(m.newRenew || '—')}</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Membership Year</div>
+                <div class="font-bold text-slate-800 mt-0.5">${escapeHtml(m.membershipYear || '—')}</div>
               </div>
               <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
                 <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Reference (Sir)</div>
@@ -811,11 +880,14 @@
             </div>
 
             <div>
-              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Membership Documents &amp; Certificates</h4>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Membership Documents &amp; Certificates</h4>
+                <span class="text-[11px] text-slate-400">Missing a certificate link? Share your Google Drive link directly.</span>
+              </div>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                ${renderDocItem('IEEE Membership Card', m.ieeeMembershipCard)}
-                ${renderDocItem('IEEE Certificate', m.ieeeCertificate)}
-                ${renderDocItem('IEEE CS Certificate', m.ieeeCsCertificate)}
+                ${renderDocItem('IEEE Membership Card', m.ieeeMembershipCard, 'drvCardUrl')}
+                ${renderDocItem('IEEE Certificate', m.ieeeCertificate, 'drvIeeeCertUrl')}
+                ${renderDocItem('IEEE CS Certificate', m.ieeeCsCertificate, 'drvCsCertUrl')}
               </div>
             </div>
 
@@ -897,6 +969,98 @@
     function closeUpdateModal() {
       document.getElementById('updateModal').classList.add('hidden');
       document.getElementById('updateModal').classList.remove('flex');
+    }
+
+    /* =========================================================================
+     * SHARE CERTIFICATE / CARD DRIVE LINK MODAL
+     * ========================================================================= */
+    function configureDriveInput(inputId, hintId, existingVal) {
+      const input = document.getElementById(inputId);
+      const hint = document.getElementById(hintId);
+      if (isHttpUrl(existingVal)) {
+        input.value = existingVal;
+        input.disabled = true;
+        input.classList.add('bg-slate-100', 'text-slate-500', 'cursor-not-allowed');
+        hint.textContent = 'Already uploaded on Google Drive.';
+        hint.classList.remove('hidden');
+      } else {
+        input.value = '';
+        input.disabled = false;
+        input.classList.remove('bg-slate-100', 'text-slate-500', 'cursor-not-allowed');
+        hint.classList.add('hidden');
+      }
+    }
+
+    function openDriveLinkModal(focusFieldId) {
+      if (!currentVerifiedContext || !currentVerifiedContext.member) return;
+      const m = currentVerifiedContext.member;
+      configureDriveInput('drvCardUrl', 'drvCardHint', m.ieeeMembershipCard);
+      configureDriveInput('drvIeeeCertUrl', 'drvIeeeCertHint', m.ieeeCertificate);
+      configureDriveInput('drvCsCertUrl', 'drvCsCertHint', m.ieeeCsCertificate);
+      document.getElementById('driveModalFeedback').classList.add('hidden');
+      document.getElementById('driveLinkModal').classList.remove('hidden');
+      document.getElementById('driveLinkModal').classList.add('flex');
+      if (focusFieldId) {
+        const el = document.getElementById(focusFieldId);
+        if (el && !el.disabled) setTimeout(() => el.focus(), 50);
+      }
+    }
+
+    function closeDriveLinkModal() {
+      document.getElementById('driveLinkModal').classList.add('hidden');
+      document.getElementById('driveLinkModal').classList.remove('flex');
+    }
+
+    async function handleDriveLinksSubmit(e) {
+      e.preventDefault();
+      if (!currentVerifiedContext) return;
+
+      const fb = document.getElementById('driveModalFeedback');
+      fb.classList.add('hidden');
+
+      const cardInput = document.getElementById('drvCardUrl');
+      const ieeeCertInput = document.getElementById('drvIeeeCertUrl');
+      const csCertInput = document.getElementById('drvCsCertUrl');
+
+      const payloadData = {
+        ieeeMembershipCard: cardInput.disabled ? '' : cardInput.value.trim(),
+        ieeeCertificate: ieeeCertInput.disabled ? '' : ieeeCertInput.value.trim(),
+        ieeeCsCertificate: csCertInput.disabled ? '' : csCertInput.value.trim()
+      };
+
+      if (!payloadData.ieeeMembershipCard && !payloadData.ieeeCertificate && !payloadData.ieeeCsCertificate) {
+        fb.className = 'text-xs p-3 rounded-lg bg-amber-50 text-amber-800 border border-amber-200';
+        fb.textContent = 'Please paste at least one Google Drive link (https://drive.google.com/...).';
+        fb.classList.remove('hidden');
+        return;
+      }
+
+      setButtonLoading('drvSubmitBtn', true, 'Save Drive Link');
+
+      try {
+        const res = await apiCall({
+          action: 'submitDocumentLinks',
+          ieeeId: currentVerifiedContext.ieeeId,
+          contactOrEmail: currentVerifiedContext.contactOrEmail,
+          data: payloadData
+        });
+
+        if (!res.ok) throw new Error(res.error || 'Failed to save Drive link.');
+
+        if (res.member) {
+          currentVerifiedContext.member = res.member;
+          renderVerifiedCard(res.member);
+        }
+
+        showToast(res.message || 'Drive link saved!', 'success');
+        closeDriveLinkModal();
+      } catch (err) {
+        fb.className = 'text-xs p-3 rounded-lg bg-rose-50 text-rose-700 border border-rose-200';
+        fb.textContent = err.message;
+        fb.classList.remove('hidden');
+      } finally {
+        setButtonLoading('drvSubmitBtn', false, 'Save Drive Link');
+      }
     }
 
     async function handleUpdateRequestSubmit(e) {

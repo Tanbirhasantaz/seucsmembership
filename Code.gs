@@ -190,6 +190,9 @@ function doPost(e) {
       case 'submitUpdate':
         return jsonResponse(handleSubmitUpdate(payload));
 
+      case 'submitDocumentLinks':
+        return jsonResponse(handleSubmitDocumentLinks(payload));
+
       case 'checkStatus':
         return jsonResponse(handleCheckStatus(payload));
 
@@ -286,6 +289,10 @@ function isValidEmail(email) {
 
 function isValidHttpUrl(str) {
   return /^https?:\/\/[^\s]+$/i.test(String(str || '').trim());
+}
+
+function isValidGoogleDriveUrl(str) {
+  return /^https:\/\/(drive|docs)\.google\.com\/[^\s]+$/i.test(String(str || '').trim());
 }
 
 function checkRateLimit(cacheKey, maxCount, windowSec) {
@@ -685,6 +692,90 @@ function handleSubmitUpdate(payload) {
       timestamp: timestamp,
       status: 'Pending',
       message: 'Your profile update request has been submitted for admin approval.'
+    };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function handleSubmitDocumentLinks(payload) {
+  const ieeeId = normalizeIeeeId(sanitizeText(payload.ieeeId, 30));
+  const contactOrEmail = sanitizeText(payload.contactOrEmail, 120);
+  const data = payload.data || {};
+
+  if (!ieeeId || !contactOrEmail) {
+    return { ok: false, error: 'Verification credentials are required to share Drive links.' };
+  }
+
+  // Strict server-side 2FA check before modifying any document link
+  const verifiedMember = findVerifiedMember(ieeeId, contactOrEmail);
+  if (!verifiedMember) {
+    return { ok: false, error: 'Identity verification failed. Unable to save Drive links.' };
+  }
+
+  const cardUrl = sanitizeText(data.ieeeMembershipCard, 300);
+  const ieeeCertUrl = sanitizeText(data.ieeeCertificate, 300);
+  const csCertUrl = sanitizeText(data.ieeeCsCertificate, 300);
+
+  if (!cardUrl && !ieeeCertUrl && !csCertUrl) {
+    return { ok: false, error: 'Please paste at least one Google Drive link.' };
+  }
+
+  if (cardUrl && !isValidGoogleDriveUrl(cardUrl)) {
+    return { ok: false, error: 'IEEE Membership Card must be a valid https://drive.google.com/ link.' };
+  }
+  if (ieeeCertUrl && !isValidGoogleDriveUrl(ieeeCertUrl)) {
+    return { ok: false, error: 'IEEE Certificate must be a valid https://drive.google.com/ link.' };
+  }
+  if (csCertUrl && !isValidGoogleDriveUrl(csCertUrl)) {
+    return { ok: false, error: 'IEEE CS Certificate must be a valid https://drive.google.com/ link.' };
+  }
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(CONFIG.LOCK_TIMEOUT_MS);
+
+  try {
+    const mainSheet = getMainSheet();
+    const rowIdx = verifiedMember.rowNumber;
+    const updatedFields = [];
+
+    // Only fill cells that do NOT already contain an http(s) URL (prevents overwriting verified links)
+    if (cardUrl && !isValidHttpUrl(verifiedMember.ieeeMembershipCard)) {
+      mainSheet.getRange(rowIdx, 12).setValue(cardUrl);
+      updatedFields.push('IEEE Membership Card');
+    }
+    if (ieeeCertUrl && !isValidHttpUrl(verifiedMember.ieeeCertificate)) {
+      mainSheet.getRange(rowIdx, 13).setValue(ieeeCertUrl);
+      updatedFields.push('IEEE Certificate');
+    }
+    if (csCertUrl && !isValidHttpUrl(verifiedMember.ieeeCsCertificate)) {
+      mainSheet.getRange(rowIdx, 14).setValue(csCertUrl);
+      updatedFields.push('IEEE CS Certificate');
+    }
+
+    if (updatedFields.length === 0) {
+      return {
+        ok: false,
+        error: 'The selected document link(s) are already uploaded. Use "Request Information Update" if you need an admin to replace an existing link.'
+      };
+    }
+
+    logAuditEvent(
+      'DOCUMENT_LINK_SHARED',
+      'Student:' + verifiedMember.ieeeMemberId,
+      verifiedMember.name,
+      'Uploaded Drive links for: ' + updatedFields.join(', ')
+    );
+
+    const refreshed = findVerifiedMember(ieeeId, contactOrEmail);
+    const publicMember = refreshed ? Object.assign({}, refreshed) : Object.assign({}, verifiedMember);
+    delete publicMember.rowNumber;
+
+    return {
+      ok: true,
+      updatedFields: updatedFields,
+      member: publicMember,
+      message: 'Google Drive link(s) saved successfully for: ' + updatedFields.join(', ')
     };
   } finally {
     lock.releaseLock();
