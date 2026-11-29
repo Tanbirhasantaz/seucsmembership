@@ -27,7 +27,11 @@ const CONFIG = {
   ADMIN_LOCKOUT_TTL_SEC: 900,      // 15-minute lockout
   VERIFY_MAX_FAILS_PER_ID: 10,     // Max failed 2FA attempts per IEEE ID per window
   VERIFY_WINDOW_SEC: 600,          // 10-minute window
-  SUBMIT_COOLDOWN_SEC: 60          // 1 submission per IEEE ID per 60s
+  SUBMIT_COOLDOWN_SEC: 60,         // 1 submission per IEEE ID per 60s
+
+  // Salted SHA-256 fallback hash (overridden if initializeAdminPasscode() is run)
+  DEFAULT_ADMIN_SALT: '5ada92a8f253ae5d07527a1d6ce45fc7',
+  DEFAULT_ADMIN_HASH: '8d9c55a72b1d6da99eb629389093dbc83dccb86dd3b0fbbb49ada9f3c7d567af'
 };
 
 // Exact 15 columns of Sheet1
@@ -123,6 +127,16 @@ function setAdminPasscodeInternal(plainPasscode) {
   props.setProperty('ADMIN_PASS_SALT', salt);
   props.setProperty('ADMIN_PASS_HASH', hash);
   logAuditEvent('ADMIN_PASSCODE_SET', 'Owner', 'System', 'Admin passcode hash updated in ScriptProperties.');
+}
+
+/**
+ * 3. Run this from the Apps Script Editor if Admin Login is locked after 5 failed attempts.
+ */
+function unlockAdminLogin() {
+  const cache = CacheService.getScriptCache();
+  cache.remove('admin_lockout');
+  cache.remove('admin_fail_count');
+  logAuditEvent('ADMIN_UNLOCKED_MANUALLY', 'Owner', 'AdminPanel', 'Lockout cleared manually.');
 }
 
 /* ============================================================================
@@ -853,14 +867,14 @@ function handleCheckStatus(payload) {
 
 function verifyAdminPasscode(inputPasscode) {
   const props = PropertiesService.getScriptProperties();
-  const salt = props.getProperty('ADMIN_PASS_SALT');
-  const storedHash = props.getProperty('ADMIN_PASS_HASH');
+  const salt = props.getProperty('ADMIN_PASS_SALT') || CONFIG.DEFAULT_ADMIN_SALT;
+  const storedHash = props.getProperty('ADMIN_PASS_HASH') || CONFIG.DEFAULT_ADMIN_HASH;
 
   if (!salt || !storedHash) {
     return { configured: false, valid: false };
   }
 
-  const candidateHash = sha256Hex(salt + ':' + String(inputPasscode || ''));
+  const candidateHash = sha256Hex(salt + ':' + String(inputPasscode || '').trim());
   return { configured: true, valid: constantTimeEquals(candidateHash, storedHash) };
 }
 
