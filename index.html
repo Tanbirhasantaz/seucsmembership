@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'self';" />
+  <meta name="referrer" content="no-referrer" />
   <title>IEEE CS SEU SBC — Member Verification &amp; Claim Portal 2026</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -40,29 +42,18 @@
       animation: spin 0.7s linear infinite;
       display: inline-block;
     }
-    .spinner-dark {
-      border: 2.5px solid rgba(0, 98, 155, 0.2);
-      border-top-color: #00629B;
-    }
     @keyframes spin { to { transform: rotate(360deg); } }
   </style>
 </head>
 <body class="min-h-screen flex flex-col text-slate-800 antialiased">
 
-  <!-- ==================== CONFIGURATION STATUS BANNER ==================== -->
-  <div id="configBanner" class="bg-amber-50 border-b border-amber-200 text-amber-900 text-xs sm:text-sm">
-    <div class="max-w-6xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2">
-        <span id="modeDot" class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span>
-        <span id="modeText" class="font-medium">
-          Running in <strong>Demo / Offline Mode</strong> with sample data. Connect your Google Apps Script URL to sync with live Google Sheets.
-        </span>
-      </div>
-      <div class="flex items-center gap-2">
-        <button onclick="openConfigModal()" class="px-3 py-1 rounded-md bg-ieee-navy text-white text-xs font-semibold hover:bg-ieee-blue transition">
-          Configure Sheet URL
-        </button>
-      </div>
+  <!-- ==================== DEPLOYMENT NOTICE (ONLY SHOWN IF URL NOT CONFIGURED) ==================== -->
+  <div id="setupNoticeBanner" class="hidden bg-rose-50 border-b border-rose-200 text-rose-900 text-xs sm:text-sm">
+    <div class="max-w-6xl mx-auto px-4 py-2.5 flex items-center gap-2">
+      <span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block shrink-0"></span>
+      <span>
+        <strong>Backend Not Connected:</strong> Paste your deployed Google Apps Script Web App URL into <code>APPS_SCRIPT_URL</code> in <code>index.html</code> to activate live verification.
+      </span>
     </div>
   </div>
 
@@ -130,13 +121,11 @@
     <section id="tab-verify" class="tab-panel fade-in">
       <div class="max-w-2xl mx-auto">
         <div class="bg-white rounded-2xl border border-slate-200/80 card-shadow p-6 sm:p-8">
-          <div class="flex items-start justify-between gap-4 mb-6">
-            <div>
-              <h2 class="text-xl font-bold text-ieee-navy">Verify Your Membership</h2>
-              <p class="text-sm text-slate-500 mt-1">
-                Enter your <strong>IEEE Member ID</strong> along with your registered <strong>Phone Number or Email Address</strong> to securely access only your own verified record.
-              </p>
-            </div>
+          <div class="mb-6">
+            <h2 class="text-xl font-bold text-ieee-navy">Verify Your Membership</h2>
+            <p class="text-sm text-slate-500 mt-1">
+              Enter your <strong>IEEE Member ID</strong> along with your registered <strong>Phone Number or Email Address</strong> to securely view only your own verified record.
+            </p>
           </div>
 
           <form id="verifyForm" onsubmit="handleVerifySubmit(event)" class="space-y-4">
@@ -148,6 +137,8 @@
                 type="text"
                 id="verifyIeeeId"
                 required
+                maxlength="30"
+                autocomplete="off"
                 placeholder="e.g. 101129902"
                 class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-ieee-blue focus:ring-2 focus:ring-ieee-blue/20 outline-none transition text-sm"
               />
@@ -161,6 +152,8 @@
                 type="text"
                 id="verifyContact"
                 required
+                maxlength="120"
+                autocomplete="off"
                 placeholder="e.g. 017XXXXXXXX or yourname@gmail.com"
                 class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-ieee-blue focus:ring-2 focus:ring-ieee-blue/20 outline-none transition text-sm"
               />
@@ -177,32 +170,6 @@
               <span>Verify My Record</span>
             </button>
           </form>
-
-          <!-- Demo Helper (Visible ONLY in Demo Mode) -->
-          <div id="demoHelperBox" class="mt-6 p-4 rounded-xl bg-sky-50 border border-sky-200/80 text-xs text-slate-700">
-            <div class="font-bold text-ieee-navy mb-1.5 flex items-center justify-between">
-              <span>Demo Mode — Sample Test Credentials</span>
-              <span class="text-[11px] font-medium text-ieee-blue">Click to auto-fill</span>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <button type="button" onclick="fillDemoVerify('101000001', '01700000001')" class="text-left p-2 rounded-lg bg-white border border-sky-200 hover:border-ieee-blue transition">
-                <div class="font-semibold text-ieee-navy">Verified (Renew + Drive Link)</div>
-                <div class="text-slate-500">ID: <code>101000001</code> · <code>01700000001</code></div>
-              </button>
-              <button type="button" onclick="fillDemoVerify('101000002', '+8801800000002')" class="text-left p-2 rounded-lg bg-white border border-sky-200 hover:border-ieee-blue transition">
-                <div class="font-semibold text-ieee-navy">Verified (+880 Phone Test)</div>
-                <div class="text-slate-500">ID: <code>101000002</code> · <code>+8801800000002</code></div>
-              </button>
-              <button type="button" onclick="fillDemoVerify('101000003', '1600000003')" class="text-left p-2 rounded-lg bg-white border border-sky-200 hover:border-ieee-blue transition">
-                <div class="font-semibold text-ieee-navy">Verified (10-Digit Phone Test)</div>
-                <div class="text-slate-500">ID: <code>101000003</code> · <code>1600000003</code></div>
-              </button>
-              <button type="button" onclick="fillDemoVerify('999999999', '01711111111')" class="text-left p-2 rounded-lg bg-white border border-sky-200 hover:border-ieee-blue transition">
-                <div class="font-semibold text-rose-700">Not Found (Triggers Claim Flow)</div>
-                <div class="text-slate-500">ID: <code>999999999</code> · <code>01711111111</code></div>
-              </button>
-            </div>
-          </div>
         </div>
 
         <!-- Verification Result Container -->
@@ -220,7 +187,7 @@
             </span>
             <h2 class="text-xl font-bold text-ieee-navy">Submit a Missing Membership Record Claim</h2>
             <p class="text-sm text-slate-500 mt-1">
-              If your IEEE / IEEE CS membership is not listed in our verified sheet yet, submit your details and proof below. An admin will verify and add your record directly to the sheet.
+              If your IEEE / IEEE CS membership is not listed in our verified sheet yet, submit your details and proof below. An ExCom admin will review and add your record directly to the sheet.
             </p>
           </div>
 
@@ -228,31 +195,31 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label class="block text-sm font-semibold text-slate-700 mb-1">Full Name <span class="text-rose-500">*</span></label>
-                <input type="text" id="claimName" required placeholder="Your full name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-ieee-blue focus:ring-2 focus:ring-ieee-blue/20 outline-none text-sm" />
+                <input type="text" id="claimName" required maxlength="100" placeholder="Your full name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-ieee-blue focus:ring-2 focus:ring-ieee-blue/20 outline-none text-sm" />
               </div>
               <div>
                 <label class="block text-sm font-semibold text-slate-700 mb-1">SEU Student ID <span class="text-rose-500">*</span></label>
-                <input type="text" id="claimSeuId" required placeholder="e.g. 2023100000415" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-ieee-blue focus:ring-2 focus:ring-ieee-blue/20 outline-none text-sm" />
+                <input type="text" id="claimSeuId" required maxlength="30" placeholder="e.g. 2023100000415" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-ieee-blue focus:ring-2 focus:ring-ieee-blue/20 outline-none text-sm" />
               </div>
               <div>
                 <label class="block text-sm font-semibold text-slate-700 mb-1">Department <span class="text-rose-500">*</span></label>
-                <input type="text" id="claimDept" required value="CSE" placeholder="CSE" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-ieee-blue focus:ring-2 focus:ring-ieee-blue/20 outline-none text-sm" />
+                <input type="text" id="claimDept" required maxlength="30" value="CSE" placeholder="CSE" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-ieee-blue focus:ring-2 focus:ring-ieee-blue/20 outline-none text-sm" />
               </div>
               <div>
                 <label class="block text-sm font-semibold text-slate-700 mb-1">Batch <span class="text-rose-500">*</span></label>
-                <input type="text" id="claimBatch" required placeholder="e.g. 64 or 65" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-ieee-blue focus:ring-2 focus:ring-ieee-blue/20 outline-none text-sm" />
+                <input type="text" id="claimBatch" required maxlength="20" placeholder="e.g. 64 or 65" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-ieee-blue focus:ring-2 focus:ring-ieee-blue/20 outline-none text-sm" />
               </div>
               <div>
                 <label class="block text-sm font-semibold text-slate-700 mb-1">Contact Number <span class="text-rose-500">*</span></label>
-                <input type="text" id="claimPhone" required placeholder="01XXXXXXXXX" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-ieee-blue focus:ring-2 focus:ring-ieee-blue/20 outline-none text-sm" />
+                <input type="text" id="claimPhone" required maxlength="25" placeholder="01XXXXXXXXX" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-ieee-blue focus:ring-2 focus:ring-ieee-blue/20 outline-none text-sm" />
               </div>
               <div>
                 <label class="block text-sm font-semibold text-slate-700 mb-1">Email Address <span class="text-rose-500">*</span></label>
-                <input type="email" id="claimEmail" required placeholder="yourname@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-ieee-blue focus:ring-2 focus:ring-ieee-blue/20 outline-none text-sm" />
+                <input type="email" id="claimEmail" required maxlength="120" placeholder="yourname@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-ieee-blue focus:ring-2 focus:ring-ieee-blue/20 outline-none text-sm" />
               </div>
               <div>
                 <label class="block text-sm font-semibold text-slate-700 mb-1">IEEE Member ID <span class="text-rose-500">*</span></label>
-                <input type="text" id="claimIeeeId" required placeholder="e.g. 102591553" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-ieee-blue focus:ring-2 focus:ring-ieee-blue/20 outline-none text-sm" />
+                <input type="text" id="claimIeeeId" required maxlength="30" placeholder="e.g. 102591553" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-ieee-blue focus:ring-2 focus:ring-ieee-blue/20 outline-none text-sm" />
               </div>
               <div>
                 <label class="block text-sm font-semibold text-slate-700 mb-1">IEEE CS Member? <span class="text-rose-500">*</span></label>
@@ -277,11 +244,11 @@
               </div>
               <div>
                 <label class="block text-sm font-semibold text-slate-700 mb-1">Reference (Sir)</label>
-                <input type="text" id="claimRefSir" placeholder="e.g. Prof. Dr. AKM Masum" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-ieee-blue focus:ring-2 focus:ring-ieee-blue/20 outline-none text-sm" />
+                <input type="text" id="claimRefSir" maxlength="80" placeholder="e.g. Prof. Dr. AKM Masum" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-ieee-blue focus:ring-2 focus:ring-ieee-blue/20 outline-none text-sm" />
               </div>
               <div>
                 <label class="block text-sm font-semibold text-slate-700 mb-1">Referred By</label>
-                <input type="text" id="claimReferredBy" placeholder="Optional (e.g. Senior / ExCom name)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-ieee-blue focus:ring-2 focus:ring-ieee-blue/20 outline-none text-sm" />
+                <input type="text" id="claimReferredBy" maxlength="80" placeholder="Optional (e.g. Senior / ExCom name)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-ieee-blue focus:ring-2 focus:ring-ieee-blue/20 outline-none text-sm" />
               </div>
             </div>
 
@@ -293,7 +260,8 @@
                 id="claimProof"
                 rows="3"
                 required
-                placeholder="Paste a public Google Drive link to your IEEE Membership Card / Payment Receipt, or include your bKash/Nagad TrxID and payment date."
+                maxlength="500"
+                placeholder="Paste a Google Drive link to your IEEE Membership Card / Payment Receipt, or include your bKash/Nagad TrxID and payment date."
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-ieee-blue focus:ring-2 focus:ring-ieee-blue/20 outline-none text-sm"
               ></textarea>
             </div>
@@ -325,11 +293,11 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label class="block text-sm font-semibold text-slate-700 mb-1.5">IEEE Member ID <span class="text-rose-500">*</span></label>
-                <input type="text" id="statusIeeeId" required placeholder="e.g. 101000001" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-ieee-blue focus:ring-2 focus:ring-ieee-blue/20 outline-none text-sm" />
+                <input type="text" id="statusIeeeId" required maxlength="30" autocomplete="off" placeholder="e.g. 101129902" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-ieee-blue focus:ring-2 focus:ring-ieee-blue/20 outline-none text-sm" />
               </div>
               <div>
                 <label class="block text-sm font-semibold text-slate-700 mb-1.5">Phone Number or Email <span class="text-rose-500">*</span></label>
-                <input type="text" id="statusContact" required placeholder="01XXXXXXXXX or email" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-ieee-blue focus:ring-2 focus:ring-ieee-blue/20 outline-none text-sm" />
+                <input type="text" id="statusContact" required maxlength="120" autocomplete="off" placeholder="01XXXXXXXXX or email" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-ieee-blue focus:ring-2 focus:ring-ieee-blue/20 outline-none text-sm" />
               </div>
             </div>
             <button
@@ -357,7 +325,7 @@
         </div>
         <h2 class="text-xl font-bold text-ieee-navy">Admin Verification Panel</h2>
         <p class="text-sm text-slate-500 mt-1 mb-6">
-          Authorized IEEE CS SEU ExCom members only. Enter your Admin PIN to review claims, approve updates, and export the master directory.
+          Authorized IEEE CS SEU ExCom members only. Sessions expire automatically after inactivity and failed attempts are logged.
         </p>
 
         <form onsubmit="handleAdminLogin(event)" class="space-y-4">
@@ -365,8 +333,9 @@
             type="password"
             id="adminPinInput"
             required
-            placeholder="Enter Admin PIN"
-            class="w-full px-4 py-3 text-center tracking-widest text-lg font-bold rounded-xl border border-slate-300 focus:border-ieee-blue focus:ring-2 focus:ring-ieee-blue/20 outline-none"
+            autocomplete="off"
+            placeholder="Enter Admin Passcode"
+            class="w-full px-4 py-3 text-center tracking-widest text-base font-bold rounded-xl border border-slate-300 focus:border-ieee-blue focus:ring-2 focus:ring-ieee-blue/20 outline-none"
           />
           <button
             type="submit"
@@ -376,7 +345,6 @@
             <span>Unlock Admin Dashboard</span>
           </button>
           <p id="adminLoginError" class="text-xs text-rose-600 font-medium hidden"></p>
-          <p class="text-xs text-slate-400">Default PIN: <code>2026</code> (configurable in <code>Code.gs</code>)</p>
         </form>
       </div>
 
@@ -385,15 +353,15 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-2xl font-extrabold text-ieee-navy">Admin Verification Dashboard</h2>
-            <p class="text-sm text-slate-500">Manage missing record claims, review profile updates, and audit verified members.</p>
+            <p class="text-sm text-slate-500">Manage missing record claims, review profile updates, and export verified members.</p>
           </div>
           <div class="flex items-center gap-2">
             <button onclick="loadAdminDashboard()" class="px-3.5 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5 transition">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
               Refresh Data
             </button>
-            <button onclick="logoutAdmin()" class="px-3.5 py-2 rounded-lg bg-rose-50 border border-rose-200 hover:bg-rose-100 text-xs font-semibold text-rose-700 transition">
-              Lock Panel
+            <button onclick="logoutAdmin(true)" class="px-3.5 py-2 rounded-lg bg-rose-50 border border-rose-200 hover:bg-rose-100 text-xs font-semibold text-rose-700 transition">
+              Lock &amp; Sign Out
             </button>
           </div>
         </div>
@@ -511,11 +479,7 @@
   <footer class="bg-white border-t border-slate-200 py-5 mt-auto">
     <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
       <div>&copy; 2026 IEEE Computer Society SEU Student Branch Chapter. All rights reserved.</div>
-      <div class="flex items-center gap-3">
-        <span>Strict Two-Factor Privacy Enforcement</span>
-        <span>&middot;</span>
-        <button onclick="openConfigModal()" class="text-ieee-blue hover:underline font-medium">API Settings</button>
-      </div>
+      <div>Strict Two-Factor Privacy Enforcement &middot; Live Google Sheets Sync</div>
     </div>
   </footer>
 
@@ -533,32 +497,32 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Full Name</label>
-            <input type="text" id="updName" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:border-ieee-blue outline-none" />
+            <input type="text" id="updName" required maxlength="100" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:border-ieee-blue outline-none" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">SEU Student ID</label>
-            <input type="text" id="updSeuId" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:border-ieee-blue outline-none" />
+            <input type="text" id="updSeuId" maxlength="30" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:border-ieee-blue outline-none" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Department</label>
-            <input type="text" id="updDept" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:border-ieee-blue outline-none" />
+            <input type="text" id="updDept" maxlength="30" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:border-ieee-blue outline-none" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Batch</label>
-            <input type="text" id="updBatch" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:border-ieee-blue outline-none" />
+            <input type="text" id="updBatch" maxlength="20" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:border-ieee-blue outline-none" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Contact Number</label>
-            <input type="text" id="updPhone" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:border-ieee-blue outline-none" />
+            <input type="text" id="updPhone" required maxlength="25" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:border-ieee-blue outline-none" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Email Address</label>
-            <input type="email" id="updEmail" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:border-ieee-blue outline-none" />
+            <input type="email" id="updEmail" required maxlength="120" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:border-ieee-blue outline-none" />
           </div>
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Reason / Notes <span class="text-rose-500">*</span></label>
-          <textarea id="updReason" rows="2" required placeholder="Briefly explain what needs to be corrected (e.g. typo in name, updated phone number)..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:border-ieee-blue outline-none"></textarea>
+          <textarea id="updReason" rows="2" required maxlength="400" placeholder="Briefly explain what needs to be corrected (e.g. typo in name, updated phone number)..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:border-ieee-blue outline-none"></textarea>
         </div>
         <div id="updateModalFeedback" class="hidden text-xs p-3 rounded-lg"></div>
         <div class="flex items-center justify-end gap-2 pt-2">
@@ -571,219 +535,35 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: APPS SCRIPT URL CONFIGURATION ==================== -->
-  <div id="configModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 fade-in">
-      <div class="px-6 py-4 bg-ieee-navy text-white flex items-center justify-between rounded-t-2xl">
-        <h3 class="text-base font-bold">Google Apps Script Connection</h3>
-        <button onclick="closeConfigModal()" class="text-white/80 hover:text-white text-xl leading-none">&times;</button>
-      </div>
-      <div class="p-6 space-y-4">
-        <p class="text-xs text-slate-600 leading-relaxed">
-          Paste your deployed <strong>Google Apps Script Web App URL</strong> (ending in <code>/exec</code>) below to connect this portal directly to your <strong>IEEE CS Membership 2026</strong> Google Sheet. Leave empty to use built-in Demo Mode.
-        </p>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">APPS_SCRIPT_URL</label>
-          <input
-            type="url"
-            id="configUrlInput"
-            placeholder="https://script.google.com/macros/s/AKfycb.../exec"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-ieee-blue outline-none text-sm font-mono"
-          />
-        </div>
-        <div id="configTestResult" class="hidden text-xs p-3 rounded-lg"></div>
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
-          <button type="button" onclick="resetDemoStorage()" class="text-xs font-semibold text-slate-500 hover:text-rose-600 underline">
-            Reset Demo Data
-          </button>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="testAppsScriptConnection()" class="px-3.5 py-2 rounded-lg border border-ieee-blue text-ieee-blue text-xs font-semibold hover:bg-sky-50">
-              Test Connection
-            </button>
-            <button type="button" onclick="saveAppsScriptUrl()" class="px-4 py-2 rounded-lg bg-ieee-navy hover:bg-ieee-blue text-white text-xs font-semibold">
-              Save &amp; Apply
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- ==================== TOAST NOTIFICATION ==================== -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm px-4 py-3 rounded-xl shadow-xl text-sm font-semibold text-white fade-in"></div>
 
   <!-- ==================== APPLICATION SCRIPT ==================== -->
   <script>
     /*************************************************************************
-     * CONFIGURATION
-     * Paste your deployed Google Apps Script Web App URL below for production:
-     * Example: const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/.../exec';
+     * PRODUCTION CONFIGURATION
+     * Replace the placeholder below with your deployed Google Apps Script
+     * Web App URL (ending in /exec):
      *************************************************************************/
-    const DEFAULT_APPS_SCRIPT_URL = '';
-    const DEMO_ADMIN_PIN = '2026';
+    const APPS_SCRIPT_URL = 'YOUR_APPS_SCRIPT_WEB_APP_URL_HERE';
 
-    const STORAGE_KEY_URL = 'ieee_cs_seu_apps_script_url';
-    const STORAGE_KEY_DEMO = 'ieee_cs_seu_demo_db_v1';
-
-    let currentVerifiedContext = null; // { ieeeId, contactOrEmail, member }
-    let adminPinSession = null;
+    // In-memory state only (never stored in localStorage/sessionStorage)
+    let currentVerifiedContext = null;
+    let adminSessionToken = null;
+    let adminInactivityTimer = null;
     let adminDataCache = { summary: {}, claims: [], updates: [], members: [] };
 
-    /* =========================================================================
-     * DEMO / OFFLINE DATA (Fictional Sample Records — Preserves Student Privacy)
-     * ========================================================================= */
-    function getInitialDemoDb() {
-      return {
-        members: [
-          {
-            name: 'Md. Rahim Uddin (Demo)',
-            seuStudentId: '2021200000018',
-            department: 'CSE',
-            batch: '59',
-            contactNumber: '01700000001',
-            emailAddress: 'rahim.demo@seu.edu.bd',
-            ieeeMemberId: '101000001',
-            ieeeCs: 'Yes',
-            newRenew: 'Renew',
-            membershipYear: '2nd',
-            referenceSir: 'Prof. Dr. AKM Masum',
-            ieeeMembershipCard: 'https://drive.google.com/drive/folders/demo-card-folder',
-            ieeeCertificate: 'Source',
-            ieeeCsCertificate: 'Source',
-            referredBy: 'ExCom'
-          },
-          {
-            name: 'Fatema Tuz Zohora (Demo)',
-            seuStudentId: '2023100000415',
-            department: 'CSE',
-            batch: '64',
-            contactNumber: '+8801800000002',
-            emailAddress: 'fatema.demo@gmail.com',
-            ieeeMemberId: '101000002',
-            ieeeCs: 'Yes',
-            newRenew: 'New',
-            membershipYear: '1st',
-            referenceSir: 'Prof. Dr. AKM Masum',
-            ieeeMembershipCard: 'Click here',
-            ieeeCertificate: 'Click here',
-            ieeeCsCertificate: 'Click here',
-            referredBy: 'Onik'
-          },
-          {
-            name: 'Karim Ahmed (Demo)',
-            seuStudentId: '2024100000233',
-            department: 'CSE',
-            batch: '67',
-            contactNumber: '1600000003',
-            emailAddress: 'karim.demo@gmail.com',
-            ieeeMemberId: '101000003',
-            ieeeCs: '',
-            newRenew: 'New',
-            membershipYear: '1st',
-            referenceSir: 'Prof. Dr. AKM Masum',
-            ieeeMembershipCard: '',
-            ieeeCertificate: '',
-            ieeeCsCertificate: '',
-            referredBy: ''
-          },
-          {
-            name: 'Nusrat Jahan (Demo)',
-            seuStudentId: '2023200000650',
-            department: 'CSE',
-            batch: '65',
-            contactNumber: '01900000004',
-            emailAddress: 'nusrat.demo@seu.edu.bd',
-            ieeeMemberId: '101000004',
-            ieeeCs: 'Yes',
-            newRenew: 'New',
-            membershipYear: '1st',
-            referenceSir: 'Prof. Dr. AKM Masum',
-            ieeeMembershipCard: 'SOURCE',
-            ieeeCertificate: '',
-            ieeeCsCertificate: '',
-            referredBy: 'Shafiqul'
-          }
-        ],
-        claims: [
-          {
-            claimId: 'CLM-20261129-4821',
-            timestamp: '2026-11-29 14:20:00',
-            name: 'Sadia Afrin (Demo Claim)',
-            seuStudentId: '2024200000510',
-            department: 'CSE',
-            batch: '68',
-            contactNumber: '01755555555',
-            emailAddress: 'sadia.claim@seu.edu.bd',
-            ieeeMemberId: '102999888',
-            ieeeCs: 'Yes',
-            newRenew: 'New',
-            membershipYear: '1st',
-            referenceSir: 'Prof. Dr. AKM Masum',
-            referredBy: 'Onik',
-            proofNotes: 'https://drive.google.com/file/d/demo-proof-link/view (bKash TrxID: BK998877)',
-            status: 'Pending'
-          }
-        ],
-        updates: [
-          {
-            requestId: 'UPD-20261129-7312',
-            timestamp: '2026-11-29 15:10:00',
-            ieeeMemberId: '101000001',
-            currentName: 'Md. Rahim Uddin (Demo)',
-            requested: {
-              name: 'Md. Rahim Uddin',
-              seuStudentId: '2021200000018',
-              department: 'CSE',
-              batch: '59',
-              contactNumber: '01700000099',
-              emailAddress: 'rahim.updated@seu.edu.bd'
-            },
-            reason: 'Updated personal phone number and removed demo tag from name.',
-            status: 'Pending'
-          }
-        ]
-      };
-    }
-
-    function loadDemoDb() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_DEMO);
-        if (raw) return JSON.parse(raw);
-      } catch (e) {}
-      const initial = getInitialDemoDb();
-      saveDemoDb(initial);
-      return initial;
-    }
-
-    function saveDemoDb(db) {
-      localStorage.setItem(STORAGE_KEY_DEMO, JSON.stringify(db));
-    }
-
-    function resetDemoStorage() {
-      localStorage.removeItem(STORAGE_KEY_DEMO);
-      showToast('Demo sample data has been reset.', 'success');
-      if (adminPinSession) loadAdminDashboard();
-      closeConfigModal();
-    }
+    const ADMIN_IDLE_TIMEOUT_MS = 25 * 60 * 1000; // 25 minutes
 
     /* =========================================================================
-     * NORMALIZATION & HELPER UTILITIES
+     * NORMALIZATION & SECURITY UTILITIES
      * ========================================================================= */
-    function getAppsScriptUrl() {
-      const saved = (localStorage.getItem(STORAGE_KEY_URL) || '').trim();
-      return saved || DEFAULT_APPS_SCRIPT_URL.trim();
-    }
-
-    function isLiveMode() {
-      return Boolean(getAppsScriptUrl());
+    function isBackendConfigured() {
+      return /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/i.test(APPS_SCRIPT_URL.trim());
     }
 
     function normalizeIeeeId(val) {
       return String(val ?? '').trim().replace(/\s+/g, '');
-    }
-
-    function normalizeEmail(val) {
-      return String(val ?? '').trim().toLowerCase();
     }
 
     function normalizePhone(val) {
@@ -800,15 +580,6 @@
       return cleaned;
     }
 
-    function matchesSecondFactor(rowPhone, rowEmail, inputVal) {
-      const trimmed = String(inputVal || '').trim();
-      if (!trimmed) return false;
-      if (trimmed.includes('@')) {
-        return normalizeEmail(rowEmail) === normalizeEmail(trimmed);
-      }
-      return normalizePhone(rowPhone) === normalizePhone(trimmed);
-    }
-
     function escapeHtml(str) {
       return String(str ?? '')
         .replace(/&/g, '&amp;')
@@ -819,16 +590,15 @@
     }
 
     function isHttpUrl(str) {
-      return /^https?:\/\/\S+/i.test(String(str || '').trim());
+      return /^https?:\/\/[^\s]+$/i.test(String(str || '').trim());
     }
 
     function statusBadgeHtml(status) {
-      const s = String(status || 'Pending').trim();
-      const lower = s.toLowerCase();
-      if (lower === 'approved') {
+      const s = String(status || 'Pending').trim().toLowerCase();
+      if (s === 'approved') {
         return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Approved</span>`;
       }
-      if (lower === 'rejected') {
+      if (s === 'rejected') {
         return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800">Rejected</span>`;
       }
       return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">Pending</span>`;
@@ -883,7 +653,7 @@
       toast.textContent = message;
       toast.classList.remove('hidden');
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => toast.classList.add('hidden'), 3600);
+      window.__toastTimer = setTimeout(() => toast.classList.add('hidden'), 3800);
     }
 
     function setButtonLoading(btnId, loading, label) {
@@ -895,237 +665,43 @@
         : `<span>${escapeHtml(label)}</span>`;
     }
 
+    function resetAdminIdleTimer() {
+      clearTimeout(adminInactivityTimer);
+      if (adminSessionToken) {
+        adminInactivityTimer = setTimeout(() => {
+          logoutAdmin(false);
+          showToast('Admin session locked due to inactivity.', 'info');
+        }, ADMIN_IDLE_TIMEOUT_MS);
+      }
+    }
+
     /* =========================================================================
-     * API CLIENT (Live Google Apps Script OR Demo/Offline Engine)
+     * LIVE GOOGLE APPS SCRIPT API CLIENT
      * ========================================================================= */
     async function apiCall(payload) {
-      const url = getAppsScriptUrl();
-      if (url) {
-        // text/plain avoids CORS preflight (OPTIONS) which GAS Web Apps do not support
-        const response = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        });
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}: Failed to reach Apps Script Web App.`);
-        }
-        return await response.json();
+      if (!isBackendConfigured()) {
+        throw new Error('Portal backend URL is not configured yet. Please paste your Google Apps Script Web App URL in index.html.');
       }
 
-      // Offline / Demo Mode Simulation
-      await new Promise(r => setTimeout(r, 280));
-      return runDemoApi(payload);
-    }
+      const response = await fetch(APPS_SCRIPT_URL.trim(), {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
 
-    function runDemoApi(payload) {
-      const db = loadDemoDb();
-      const action = payload.action;
-
-      if (action === 'verifyMember') {
-        const ieeeId = normalizeIeeeId(payload.ieeeId);
-        const contact = String(payload.contactOrEmail || '').trim();
-        const found = db.members.find(
-          m => normalizeIeeeId(m.ieeeMemberId) === ieeeId && matchesSecondFactor(m.contactNumber, m.emailAddress, contact)
-        );
-        if (!found) {
-          return {
-            ok: true,
-            verified: false,
-            message: 'No matching verified record was found. Please check your IEEE Member ID and Phone/Email, or submit a Missing Record Claim.'
-          };
-        }
-        return {
-          ok: true,
-          verified: true,
-          member: { ...found, contactNumber: normalizePhone(found.contactNumber) || found.contactNumber }
-        };
+      if (!response.ok) {
+        throw new Error('Server connection failed (HTTP ' + response.status + ').');
       }
 
-      if (action === 'submitClaim') {
-        const d = payload.data || {};
-        const claimId = 'CLM-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + Math.floor(1000 + Math.random() * 9000);
-        const record = {
-          claimId,
-          timestamp: new Date().toLocaleString(),
-          name: String(d.name || '').trim(),
-          seuStudentId: String(d.seuStudentId || '').trim(),
-          department: String(d.department || 'CSE').trim(),
-          batch: String(d.batch || '').trim(),
-          contactNumber: normalizePhone(d.contactNumber),
-          emailAddress: String(d.emailAddress || '').trim(),
-          ieeeMemberId: normalizeIeeeId(d.ieeeMemberId),
-          ieeeCs: d.ieeeCs || 'Yes',
-          newRenew: d.newRenew || 'New',
-          membershipYear: d.membershipYear || '1st',
-          referenceSir: String(d.referenceSir || '').trim(),
-          referredBy: String(d.referredBy || '').trim(),
-          proofNotes: String(d.proofNotes || '').trim(),
-          status: 'Pending'
-        };
-        db.claims.push(record);
-        saveDemoDb(db);
-        return { ok: true, claimId, status: 'Pending', message: 'Demo claim saved locally.' };
+      const data = await response.json();
+      if (data && data.unauthorized && adminSessionToken) {
+        logoutAdmin(false);
       }
-
-      if (action === 'submitUpdate') {
-        const ieeeId = normalizeIeeeId(payload.ieeeId);
-        const contact = String(payload.contactOrEmail || '').trim();
-        const found = db.members.find(
-          m => normalizeIeeeId(m.ieeeMemberId) === ieeeId && matchesSecondFactor(m.contactNumber, m.emailAddress, contact)
-        );
-        if (!found) return { ok: false, error: 'Identity verification failed.' };
-        const d = payload.data || {};
-        const requestId = 'UPD-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + Math.floor(1000 + Math.random() * 9000);
-        db.updates.push({
-          requestId,
-          timestamp: new Date().toLocaleString(),
-          ieeeMemberId: ieeeId,
-          currentName: found.name,
-          requested: {
-            name: String(d.name || found.name).trim(),
-            seuStudentId: String(d.seuStudentId || found.seuStudentId).trim(),
-            department: String(d.department || found.department).trim(),
-            batch: String(d.batch || found.batch).trim(),
-            contactNumber: normalizePhone(d.contactNumber || found.contactNumber),
-            emailAddress: String(d.emailAddress || found.emailAddress).trim()
-          },
-          reason: String(d.reason || '').trim(),
-          status: 'Pending'
-        });
-        saveDemoDb(db);
-        return { ok: true, requestId, status: 'Pending', message: 'Demo update request submitted.' };
-      }
-
-      if (action === 'checkStatus') {
-        const ieeeId = normalizeIeeeId(payload.ieeeId);
-        const contact = String(payload.contactOrEmail || '').trim();
-        const verified = db.members.find(
-          m => normalizeIeeeId(m.ieeeMemberId) === ieeeId && matchesSecondFactor(m.contactNumber, m.emailAddress, contact)
-        );
-        const claims = db.claims
-          .filter(c => normalizeIeeeId(c.ieeeMemberId) === ieeeId && matchesSecondFactor(c.contactNumber, c.emailAddress, contact))
-          .slice()
-          .reverse();
-        const updates = db.updates
-          .filter(u => {
-            if (normalizeIeeeId(u.ieeeMemberId) !== ieeeId) return false;
-            return matchesSecondFactor(u.requested.contactNumber, u.requested.emailAddress, contact) || Boolean(verified);
-          })
-          .slice()
-          .reverse();
-        return { ok: true, isCurrentlyVerified: Boolean(verified), claims, updates };
-      }
-
-      if (action === 'adminLogin') {
-        return String(payload.pin || '').trim() === DEMO_ADMIN_PIN
-          ? { ok: true }
-          : { ok: false, error: 'Invalid Admin PIN.' };
-      }
-
-      if (action === 'adminDashboard') {
-        if (String(payload.pin || '').trim() !== DEMO_ADMIN_PIN) {
-          return { ok: false, error: 'Unauthorized: Invalid Admin PIN.' };
-        }
-        const activeCs = db.members.filter(m => String(m.ieeeCs || '').toLowerCase() === 'yes').length;
-        const pendingClaims = db.claims.filter(c => c.status.toLowerCase() === 'pending').length;
-        const pendingUpdates = db.updates.filter(u => u.status.toLowerCase() === 'pending').length;
-        const updatesWithCurrent = db.updates.map(u => {
-          const cur = db.members.find(m => normalizeIeeeId(m.ieeeMemberId) === normalizeIeeeId(u.ieeeMemberId)) || null;
-          return {
-            ...u,
-            current: cur ? {
-              name: cur.name,
-              seuStudentId: cur.seuStudentId,
-              department: cur.department,
-              batch: cur.batch,
-              contactNumber: normalizePhone(cur.contactNumber) || cur.contactNumber,
-              emailAddress: cur.emailAddress
-            } : null
-          };
-        }).reverse();
-
-        return {
-          ok: true,
-          summary: {
-            totalVerified: db.members.length,
-            activeIeeeCs: activeCs,
-            pendingClaims,
-            pendingUpdates
-          },
-          claims: db.claims.slice().reverse(),
-          updates: updatesWithCurrent,
-          members: db.members.map(m => ({ ...m, contactNumber: normalizePhone(m.contactNumber) || m.contactNumber }))
-        };
-      }
-
-      if (action === 'approveClaim') {
-        if (String(payload.pin || '').trim() !== DEMO_ADMIN_PIN) return { ok: false, error: 'Unauthorized.' };
-        const claim = db.claims.find(c => c.claimId === payload.claimId);
-        if (!claim) return { ok: false, error: 'Claim not found.' };
-        if (claim.status === 'Approved') return { ok: false, error: 'Already approved.' };
-        db.members.push({
-          name: claim.name,
-          seuStudentId: claim.seuStudentId,
-          department: claim.department,
-          batch: claim.batch,
-          contactNumber: claim.contactNumber,
-          emailAddress: claim.emailAddress,
-          ieeeMemberId: claim.ieeeMemberId,
-          ieeeCs: claim.ieeeCs,
-          newRenew: claim.newRenew,
-          membershipYear: claim.membershipYear,
-          referenceSir: claim.referenceSir,
-          ieeeMembershipCard: isHttpUrl(claim.proofNotes) ? claim.proofNotes : '',
-          ieeeCertificate: '',
-          ieeeCsCertificate: '',
-          referredBy: claim.referredBy
-        });
-        claim.status = 'Approved';
-        saveDemoDb(db);
-        return { ok: true, message: 'Claim approved and added to Sheet1 (Demo).' };
-      }
-
-      if (action === 'rejectClaim') {
-        if (String(payload.pin || '').trim() !== DEMO_ADMIN_PIN) return { ok: false, error: 'Unauthorized.' };
-        const claim = db.claims.find(c => c.claimId === payload.claimId);
-        if (!claim) return { ok: false, error: 'Claim not found.' };
-        claim.status = 'Rejected';
-        saveDemoDb(db);
-        return { ok: true, message: 'Claim rejected (Demo).' };
-      }
-
-      if (action === 'approveUpdate') {
-        if (String(payload.pin || '').trim() !== DEMO_ADMIN_PIN) return { ok: false, error: 'Unauthorized.' };
-        const req = db.updates.find(u => u.requestId === payload.requestId);
-        if (!req) return { ok: false, error: 'Update request not found.' };
-        const member = db.members.find(m => normalizeIeeeId(m.ieeeMemberId) === normalizeIeeeId(req.ieeeMemberId));
-        if (!member) return { ok: false, error: 'Member not found in Sheet1.' };
-        member.name = req.requested.name || member.name;
-        member.seuStudentId = req.requested.seuStudentId || member.seuStudentId;
-        member.department = req.requested.department || member.department;
-        member.batch = req.requested.batch || member.batch;
-        member.contactNumber = req.requested.contactNumber || member.contactNumber;
-        member.emailAddress = req.requested.emailAddress || member.emailAddress;
-        req.status = 'Approved';
-        saveDemoDb(db);
-        return { ok: true, message: 'Member updated in Sheet1 (Demo).' };
-      }
-
-      if (action === 'rejectUpdate') {
-        if (String(payload.pin || '').trim() !== DEMO_ADMIN_PIN) return { ok: false, error: 'Unauthorized.' };
-        const req = db.updates.find(u => u.requestId === payload.requestId);
-        if (!req) return { ok: false, error: 'Update request not found.' };
-        req.status = 'Rejected';
-        saveDemoDb(db);
-        return { ok: true, message: 'Update request rejected (Demo).' };
-      }
-
-      return { ok: false, error: 'Unknown action.' };
+      return data;
     }
 
     /* =========================================================================
-     * NAVIGATION & CONFIGURATION UI
+     * NAVIGATION
      * ========================================================================= */
     function switchTab(tabName) {
       document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
@@ -1142,90 +718,9 @@
       }
     }
 
-    function updateModeBanner() {
-      const live = isLiveMode();
-      const banner = document.getElementById('configBanner');
-      const dot = document.getElementById('modeDot');
-      const text = document.getElementById('modeText');
-      const demoBox = document.getElementById('demoHelperBox');
-
-      if (live) {
-        banner.className = 'bg-emerald-50 border-b border-emerald-200 text-emerald-900 text-xs sm:text-sm';
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block';
-        text.innerHTML = '<strong>Live Mode Connected:</strong> Synced directly with your Google Sheet via Apps Script.';
-        if (demoBox) demoBox.classList.add('hidden');
-      } else {
-        banner.className = 'bg-amber-50 border-b border-amber-200 text-amber-900 text-xs sm:text-sm';
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500 inline-block';
-        text.innerHTML = 'Running in <strong>Demo / Offline Mode</strong> with sample data. Connect your Google Apps Script URL to sync with live Google Sheets.';
-        if (demoBox) demoBox.classList.remove('hidden');
-      }
-    }
-
-    function openConfigModal() {
-      document.getElementById('configUrlInput').value = getAppsScriptUrl();
-      document.getElementById('configTestResult').classList.add('hidden');
-      document.getElementById('configModal').classList.remove('hidden');
-      document.getElementById('configModal').classList.add('flex');
-    }
-
-    function closeConfigModal() {
-      document.getElementById('configModal').classList.add('hidden');
-      document.getElementById('configModal').classList.remove('flex');
-    }
-
-    async function testAppsScriptConnection() {
-      const url = document.getElementById('configUrlInput').value.trim();
-      const box = document.getElementById('configTestResult');
-      box.classList.remove('hidden');
-      if (!url) {
-        box.className = 'text-xs p-3 rounded-lg bg-amber-50 text-amber-800 border border-amber-200';
-        box.textContent = 'URL is empty — saving will activate Demo / Offline Mode.';
-        return;
-      }
-      box.className = 'text-xs p-3 rounded-lg bg-sky-50 text-ieee-navy border border-sky-200';
-      box.textContent = 'Testing connection to Apps Script Web App...';
-      try {
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'ping' })
-        });
-        const data = await res.json();
-        if (data && data.ok) {
-          box.className = 'text-xs p-3 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200';
-          box.textContent = `Connection successful! Service online (${data.timestamp || 'OK'}).`;
-        } else {
-          throw new Error(data.error || 'Unexpected response');
-        }
-      } catch (err) {
-        box.className = 'text-xs p-3 rounded-lg bg-rose-50 text-rose-700 border border-rose-200';
-        box.textContent = 'Connection failed: ' + err.message + ' — Ensure Web App access is set to "Anyone".';
-      }
-    }
-
-    function saveAppsScriptUrl() {
-      const url = document.getElementById('configUrlInput').value.trim();
-      if (url) {
-        localStorage.setItem(STORAGE_KEY_URL, url);
-        showToast('Live Google Apps Script URL saved!', 'success');
-      } else {
-        localStorage.removeItem(STORAGE_KEY_URL);
-        showToast('Switched to Demo / Offline Mode.', 'info');
-      }
-      updateModeBanner();
-      closeConfigModal();
-    }
-
     /* =========================================================================
      * TAB 1: VERIFY MEMBERSHIP
      * ========================================================================= */
-    function fillDemoVerify(ieeeId, contact) {
-      document.getElementById('verifyIeeeId').value = ieeeId;
-      document.getElementById('verifyContact').value = contact;
-      document.getElementById('verifyForm').requestSubmit();
-    }
-
     async function handleVerifySubmit(e) {
       e.preventDefault();
       const ieeeId = normalizeIeeeId(document.getElementById('verifyIeeeId').value);
@@ -1237,9 +732,7 @@
 
       try {
         const res = await apiCall({ action: 'verifyMember', ieeeId, contactOrEmail });
-        if (!res.ok) {
-          throw new Error(res.error || 'Verification failed.');
-        }
+        if (!res.ok) throw new Error(res.error || 'Verification failed.');
 
         container.classList.remove('hidden');
 
@@ -1263,7 +756,6 @@
 
       container.innerHTML = `
         <div class="bg-white rounded-2xl border border-slate-200 card-shadow overflow-hidden fade-in">
-          <!-- Digital Card Header -->
           <div class="ieee-gradient px-6 py-5 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-emerald-200 text-xs font-bold">
@@ -1281,7 +773,6 @@
             </div>
           </div>
 
-          <!-- Status Pills Bar -->
           <div class="px-6 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center gap-2">
             ${isCsActive
               ? `<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">IEEE CS: Yes (Active)</span>`
@@ -1291,7 +782,6 @@
             ${m.membershipYear ? `<span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-slate-200/80 text-slate-700">${escapeHtml(m.membershipYear)} Year</span>` : ''}
           </div>
 
-          <!-- Member Details Grid -->
           <div class="p-6 space-y-6">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
               <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
@@ -1320,7 +810,6 @@
               </div>
             </div>
 
-            <!-- Documents & Certificates -->
             <div>
               <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Membership Documents &amp; Certificates</h4>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -1330,7 +819,6 @@
               </div>
             </div>
 
-            <!-- Action Footer -->
             <div class="pt-4 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <p class="text-xs text-slate-500">Found a typo in your Name, Student ID, Phone, or Email?</p>
               <button onclick="openUpdateModal()" class="px-4 py-2.5 rounded-xl bg-ieee-navy hover:bg-ieee-blue text-white text-xs font-semibold transition inline-flex items-center justify-center gap-2 shadow-sm">
@@ -1355,10 +843,10 @@
               <h3 class="text-base font-bold text-rose-800">Record Not Found</h3>
               <p class="text-sm text-slate-600 mt-1">${escapeHtml(message)}</p>
               <div class="mt-4 flex flex-wrap gap-2">
-                <button onclick="goToClaimPrefilled('${escapeHtml(ieeeId)}', '${escapeHtml(contactOrEmail)}')" class="px-4 py-2.5 rounded-xl bg-ieee-navy hover:bg-ieee-blue text-white text-xs font-semibold transition">
+                <button id="goToClaimBtn" class="px-4 py-2.5 rounded-xl bg-ieee-navy hover:bg-ieee-blue text-white text-xs font-semibold transition">
                   Claim Missing Record &rarr;
                 </button>
-                <button onclick="goToStatusPrefilled('${escapeHtml(ieeeId)}', '${escapeHtml(contactOrEmail)}')" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                <button id="goToStatusBtn" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
                   Check Submitted Claim Status
                 </button>
               </div>
@@ -1366,6 +854,8 @@
           </div>
         </div>
       `;
+      document.getElementById('goToClaimBtn').onclick = () => goToClaimPrefilled(ieeeId, contactOrEmail);
+      document.getElementById('goToStatusBtn').onclick = () => goToStatusPrefilled(ieeeId, contactOrEmail);
     }
 
     function goToClaimPrefilled(ieeeId, contactOrEmail) {
@@ -1486,7 +976,7 @@
                 <p class="text-sm mt-1">Save your Claim ID for reference. Once approved by an admin, your record will appear automatically in Verify Membership.</p>
                 <div class="mt-3 flex flex-wrap items-center gap-2">
                   <span class="px-3 py-1.5 rounded-lg bg-white border border-emerald-300 font-mono text-sm font-extrabold text-ieee-navy">${escapeHtml(res.claimId)}</span>
-                  <button type="button" onclick="goToStatusPrefilled('${escapeHtml(payloadData.ieeeMemberId)}', '${escapeHtml(payloadData.contactNumber)}')" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
+                  <button type="button" id="trackNewClaimBtn" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
                     Track Claim Status &rarr;
                   </button>
                 </div>
@@ -1494,6 +984,7 @@
             </div>
           </div>
         `;
+        document.getElementById('trackNewClaimBtn').onclick = () => goToStatusPrefilled(payloadData.ieeeMemberId, payloadData.contactNumber);
         container.classList.remove('hidden');
         document.getElementById('claimForm').reset();
         document.getElementById('claimDept').value = 'CSE';
@@ -1588,26 +1079,27 @@
     }
 
     /* =========================================================================
-     * TAB 4: ADMIN PANEL
+     * TAB 4: ADMIN PANEL (SESSION TOKEN PROTECTED)
      * ========================================================================= */
     async function handleAdminLogin(e) {
       e.preventDefault();
-      const pin = document.getElementById('adminPinInput').value.trim();
+      const passcode = document.getElementById('adminPinInput').value;
       const errEl = document.getElementById('adminLoginError');
       errEl.classList.add('hidden');
       setButtonLoading('adminLoginBtn', true, 'Unlock Admin Dashboard');
 
       try {
-        const res = await apiCall({ action: 'adminLogin', pin });
-        if (!res.ok) {
-          errEl.textContent = res.error || 'Invalid Admin PIN.';
+        const res = await apiCall({ action: 'adminLogin', passcode });
+        if (!res.ok || !res.sessionToken) {
+          errEl.textContent = res.error || 'Authentication failed.';
           errEl.classList.remove('hidden');
           return;
         }
-        adminPinSession = pin;
+        adminSessionToken = res.sessionToken;
         document.getElementById('adminPinInput').value = '';
         document.getElementById('adminLoginCard').classList.add('hidden');
         document.getElementById('adminDashboard').classList.remove('hidden');
+        resetAdminIdleTimer();
         await loadAdminDashboard();
       } catch (err) {
         errEl.textContent = err.message || 'Authentication failed.';
@@ -1617,11 +1109,20 @@
       }
     }
 
-    function logoutAdmin() {
-      adminPinSession = null;
+    async function logoutAdmin(notifyServer) {
+      const token = adminSessionToken;
+      adminSessionToken = null;
+      adminDataCache = { summary: {}, claims: [], updates: [], members: [] };
+      clearTimeout(adminInactivityTimer);
       document.getElementById('adminDashboard').classList.add('hidden');
       document.getElementById('adminLoginCard').classList.remove('hidden');
-      showToast('Admin panel locked.', 'info');
+
+      if (notifyServer && token && isBackendConfigured()) {
+        try {
+          await apiCall({ action: 'adminLogout', sessionToken: token });
+        } catch (e) {}
+        showToast('Admin session locked and signed out.', 'info');
+      }
     }
 
     function switchAdminSubTab(name) {
@@ -1637,12 +1138,14 @@
         active.classList.add('border-ieee-blue', 'text-ieee-navy');
         active.classList.remove('border-transparent', 'text-slate-500');
       }
+      resetAdminIdleTimer();
     }
 
     async function loadAdminDashboard() {
-      if (!adminPinSession) return;
+      if (!adminSessionToken) return;
+      resetAdminIdleTimer();
       try {
-        const res = await apiCall({ action: 'adminDashboard', pin: adminPinSession });
+        const res = await apiCall({ action: 'adminDashboard', sessionToken: adminSessionToken });
         if (!res.ok) throw new Error(res.error || 'Failed to load dashboard.');
 
         adminDataCache = res;
@@ -1721,8 +1224,9 @@
     }
 
     async function processClaimAction(claimId, action) {
+      resetAdminIdleTimer();
       try {
-        const res = await apiCall({ action, pin: adminPinSession, claimId });
+        const res = await apiCall({ action, sessionToken: adminSessionToken, claimId });
         if (!res.ok) throw new Error(res.error || 'Action failed.');
         showToast(res.message || 'Claim updated.', 'success');
         await loadAdminDashboard();
@@ -1818,8 +1322,9 @@
     }
 
     async function processUpdateAction(requestId, action) {
+      resetAdminIdleTimer();
       try {
-        const res = await apiCall({ action, pin: adminPinSession, requestId });
+        const res = await apiCall({ action, sessionToken: adminSessionToken, requestId });
         if (!res.ok) throw new Error(res.error || 'Action failed.');
         showToast(res.message || 'Update processed.', 'success');
         await loadAdminDashboard();
@@ -1883,8 +1388,10 @@
         'IEEE Certificate', 'IEEE CS Certificate', 'Referred By'
       ];
 
+      // Neutralize Excel/Sheets formula injection on CSV export as well
       const escapeCsv = (val) => {
-        const s = String(val ?? '');
+        let s = String(val ?? '');
+        if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
         return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
       };
 
@@ -1912,7 +1419,9 @@
      * BOOTSTRAP
      * ========================================================================= */
     document.addEventListener('DOMContentLoaded', () => {
-      updateModeBanner();
+      if (!isBackendConfigured()) {
+        document.getElementById('setupNoticeBanner').classList.remove('hidden');
+      }
     });
   </script>
 </body>
